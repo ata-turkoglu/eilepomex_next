@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { Accordion } from "react-bootstrap";
 import { ChevronLeft } from "lucide-react";
+import { getImageSrcSet, getImageVariantPath } from "@/utils/imageVariants";
 import "../../css/productDetails.scss";
 
 function ProductDetails({ params: { locale, slug } }) {
@@ -111,6 +112,13 @@ function ProductDetails({ params: { locale, slug } }) {
         router.back();
     };
 
+    const handleImageFallback = (event, source) => {
+        event.currentTarget.onerror = null;
+        event.currentTarget.removeAttribute("srcset");
+        event.currentTarget.removeAttribute("sizes");
+        event.currentTarget.src = source;
+    };
+
     // 🔹 4) Ürün bulunamazsa (yanlış slug vs.) basit bir fallback
     if (!product) {
         return (
@@ -156,9 +164,17 @@ function ProductDetails({ params: { locale, slug } }) {
                 <div className="leftPart">
                     <div className="imgContainer">
                         <img
-                            src={product.img}
+                            src={getImageVariantPath(product.img, "web")}
+                            srcSet={getImageSrcSet(product.img, [
+                                "mobile",
+                                "web",
+                            ])}
+                            sizes="(max-width: 768px) 100vw, 40vw"
                             loading="lazy"
                             alt={product.name[locale]}
+                            onError={(event) =>
+                                handleImageFallback(event, product.img)
+                            }
                         />
                     </div>
                     <div className="tags">{renderInfo(product.info[lang])}</div>
@@ -183,9 +199,23 @@ function ProductDetails({ params: { locale, slug } }) {
                         {product.appImage && (
                             <div className="imgContainer">
                                 <img
-                                    src={product.appImage}
+                                    src={getImageVariantPath(
+                                        product.appImage,
+                                        "web"
+                                    )}
+                                    srcSet={getImageSrcSet(product.appImage, [
+                                        "mobile",
+                                        "web",
+                                    ])}
+                                    sizes="(max-width: 768px) 100vw, 50vw"
                                     loading="lazy"
                                     alt={product.name[locale] + " uygulama"}
+                                    onError={(event) =>
+                                        handleImageFallback(
+                                            event,
+                                            product.appImage
+                                        )
+                                    }
                                 />
                             </div>
                         )}

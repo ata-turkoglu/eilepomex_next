@@ -33,7 +33,7 @@ export default function Home({ params: { locale } }) {
             <Info
                 image="/assets/products/pomex_yuzey_sertlestirici.png"
                 header={t("highPerformanceSurfaceHardener")}
-                text={t("infoThermomex")}
+                text={t("infoSurfaceHardener")}
                 bg="/assets/info/surfaceHardenerBg.png"
                 productId={99}
                 textColor="white"

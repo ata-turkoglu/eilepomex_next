@@ -146,22 +146,14 @@ export default async function ProductDetailsLayout({ children, params }) {
     const canonicalUrl =
         SITE_BASE_URL + "/" + locale + "/product-details/" + prettySlug;
 
-    const productStructuredData =
-        product &&
-        localizedName && {
-            "@context": "https://schema.org",
-            "@type": "Product",
-            name: localizedName,
-            description: descriptionFull,
-            image: `${SITE_BASE_URL}${product.img}`,
-            sku: String(product.id),
-            brand: {
-                "@type": "Organization",
-                name: "Eile Pomex",
-            },
-            url: canonicalUrl,
-            inLanguage: locale,
-        };
+    // Product rich result is disabled because products are not sold on the site.
+    const productStructuredData = null;
+    const brandStructuredData = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "Eile Pomex",
+        url: SITE_BASE_URL,
+    };
 
     const breadcrumbLabels =
         locale === "en"
@@ -211,21 +203,18 @@ export default async function ProductDetailsLayout({ children, params }) {
 
     return (
         <>
-            {/* JSON-LD for Product + breadcrumbs to help search engines understand the page */}
-            {productStructuredData && (
-                <script
-                    type="application/ld+json"
-                    suppressHydrationWarning
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify(
-                            [
-                                productStructuredData,
-                                breadcrumbStructuredData,
-                            ].filter(Boolean)
-                        ),
-                    }}
-                />
-            )}
+            {/* JSON-LD for brand + breadcrumbs to help search engines understand the page */}
+            <script
+                type="application/ld+json"
+                suppressHydrationWarning
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify(
+                        [productStructuredData, brandStructuredData, breadcrumbStructuredData].filter(
+                            Boolean
+                        )
+                    ),
+                }}
+            />
 
             <div
                 style={{

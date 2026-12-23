@@ -1,11 +1,15 @@
 import React, { useLayoutEffect, useState } from "react";
+import { getImageVariantPath } from "@/utils/imageVariants";
 import "./productCard.scss";
 
 function ProductCard({ image, text, onClick, rowList }) {
     const [isSafari, setIsSafari] = useState(false);
+    const listingImage = getImageVariantPath(image, "listing");
+
     useLayoutEffect(() => {
         setIsSafari(!!window.safari);
     }, []);
+
     return (
         <div
             className={rowList ? "productRowCard" : "productCard"}
@@ -18,7 +22,15 @@ function ProductCard({ image, text, onClick, rowList }) {
                         : "productCard-imgContainer"
                 }
             >
-                <img src={image} loading="lazy" alt={text} />
+                <img
+                    src={listingImage}
+                    loading="lazy"
+                    alt={text}
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = image;
+                    }}
+                />
             </div>
             <div
                 className={
